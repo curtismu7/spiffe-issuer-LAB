@@ -98,6 +98,11 @@ test('rule 25: the shared gateway-trace files are vendored unchanged, all four p
   assert.ok(!fs.existsSync(path.join(root, 'server/src/trace.js')), 'trace.js is the W3C helper name; the vendored builder is gatewayTrace.js');
 });
 
+test('the shared Real-or-mock modal (ModeModal.jsx, mode-modal.css) is vendored unchanged and matches mode-modal.sha256', () => {
+  const WEB = 'web/src/mode-modal';
+  pinned(`${WEB}/mode-modal.sha256`, { 'ModeModal.jsx': `${WEB}/ModeModal.jsx`, 'mode-modal.css': `${WEB}/mode-modal.css` });
+});
+
 test('the shared stylesheet matches scripts/standalone-ui.sha256', () => {
   assert.equal(read('scripts/standalone-ui.sha256').trim(), sha('web/src/standalone-ui.css'));
 });

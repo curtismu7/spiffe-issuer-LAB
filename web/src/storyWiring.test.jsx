@@ -95,7 +95,6 @@ describe("buildSteps", () => {
   const page = () => {
     // The page as it is after a mint and a present that answered as designed (take.py's own reading).
     document.body.innerHTML = `
-      <p data-testid="sim-banner">Real: the tokens below are sent to the door.</p>
       <div data-testid="federation"><dl><dt>Issuer</dt><dd data-testid="v-issuer">https://issuer.example</dd>
       <dt>JwksURI</dt><dd data-testid="v-jwks">https://issuer.example/.well-known/jwks.json</dd></dl></div>
       <section data-testid="tokens"><p class="card__note">TEST tokens this lab signed: not issued by SPIRE, valid for 120 seconds.</p>
@@ -124,7 +123,6 @@ describe("buildSteps", () => {
     page();
     const by = Object.fromEntries(buildSteps({ captions, host }).map((s) => [s.key, s]));
     const t = (s) => (typeof s.target === "function" ? s.target() : document.querySelector(s.target));
-    expect(by.intro.target).toBe("[data-testid=sim-banner]");
     expect(by.federation.target).toBe("[data-testid=federation]");
     expect(t(by.valid)).toBe(document.querySelector("[data-testid=json-valid-box]"));
     expect(t(by.mismatched)).toBe(document.querySelector("[data-testid=json-mismatched-box]"));

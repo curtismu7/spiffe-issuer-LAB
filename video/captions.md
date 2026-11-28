@@ -83,16 +83,6 @@ Limit: test tokens; no workload attested. Specs: SPIFFE JWT-SVID, RFC 7519, 7517
 
 ---
 
-# Step: intro
-
-## Title
-A real gateway, a test token
-
-## Text
-The tokens on this page go to one real gateway door, an MCP endpoint that guards a set of tools. This lab stands in for the agent: it minted and signed them itself. It is a token minter, not SPIRE; no workload is attested.
-
----
-
 # Step: federation
 
 ## Title
@@ -200,16 +190,6 @@ The request as sent (mock)
 
 ## Text
 The bearer header (in this mock trace the token is shortened; the real trace keeps it on the server and shows none of it), the JSON-RPC call, and what came back.
-
----
-
-# Step: sample_intro
-
-## Title
-SAMPLE: a mock stand-in
-
-## Text
-This sample runs the lab in Mock mode. An in-process stand-in answers by its own rules, so nothing here is a gateway answer. The real take is recorded live.
 
 ---
 

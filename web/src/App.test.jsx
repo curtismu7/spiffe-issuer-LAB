@@ -43,7 +43,7 @@ function stub(info, { present } = {}) {
   return calls;
 }
 beforeEach(() => { window.location.hash = ""; });
-afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+afterEach(() => { cleanup(); vi.restoreAllMocks(); sessionStorage.clear(); });
 
 describe("the lab with no settings at all", () => {
   it("starts in Mock, shows the three tokens, says exactly what Real is missing, and the Real option is off", async () => {
@@ -54,8 +54,13 @@ describe("the lab with no settings at all", () => {
     expect(screen.getByTestId("token-untrusted")).toBeInTheDocument();
     expect(screen.getByTestId("real-hint")).toHaveTextContent("Missing: SPIFFE_GW_URL, SPIFFE_GW_APPS, PUBLIC_URL");
     expect(screen.getByTestId("mode-badge")).toHaveTextContent("mock");
-    expect(screen.getByTestId("sim-banner")).toHaveTextContent(/MINTS test JWT-SVIDs/);
-    expect(screen.getByTestId("sim-banner")).toHaveTextContent(/not SPIRE/);
+    expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "mock");
+    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/^MOCK/);
+    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/MINTS test JWT-SVIDs/);
+    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/not SPIRE/);
+    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/never a Privilege result/);
+    expect(screen.queryByTestId("sim-banner")).toBeNull();
+    expect(document.querySelector("main .banner")).toBeNull();
     expect(screen.getByTestId("federation")).toHaveTextContent("placeholder: set PUBLIC_URL");
     expect(screen.getByTestId("present")).toHaveTextContent("Rehearse against the mock gateway");
   });
@@ -84,11 +89,16 @@ describe("the lab with no settings at all", () => {
 });
 
 describe("Real configured", () => {
-  it("opens in Real, shows the real banner, sends the chosen door, and labels each row REAL", async () => {
+  it("opens in Real, shows the REAL modal, sends the chosen door, and labels each row REAL", async () => {
     const calls = stub(REAL_SETTINGS);
     render(<App />);
     expect(await screen.findByTestId("mode-badge")).toHaveTextContent("real");
-    expect(screen.getByTestId("sim-banner")).toHaveTextContent("https://gateway.example");
+    expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real");
+    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/^REAL/);
+    expect(screen.getByTestId("mode-modal")).toHaveTextContent("https://gateway.example");
+    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/TEST tokens/);
+    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/not SPIRE/);
+    expect(screen.queryByTestId("sim-banner")).toBeNull();
     expect(screen.getByTestId("v-audience")).toHaveTextContent("https://gateway.example/door/mcp");
     expect(screen.getByTestId("present")).toHaveTextContent("Present to the gateway");
     fireEvent.change(screen.getByTestId("app-select"), { target: { value: "second" } });
@@ -116,6 +126,31 @@ describe("Real configured", () => {
     fireEvent.click(await screen.findByTestId("present"));
     expect(await screen.findByTestId("error")).toHaveTextContent("could not be reached");
     expect(screen.getByTestId("status-valid")).toHaveTextContent("no answer");
+  });
+});
+
+describe("the Real-or-mock modal", () => {
+  it("closes on Got it, stays closed after a same-session reload, and the old banner is gone", async () => {
+    stub(NO_SETTINGS);
+    const first = render(<App />);
+    fireEvent.click(await screen.findByTestId("mode-modal-ok"));
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
+    first.unmount();
+    render(<App />);
+    await screen.findByTestId("token-valid");
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
+    expect(screen.queryByTestId("sim-banner")).toBeNull();
+  });
+
+  it("switching Mock to Real shows REAL even though MOCK was dismissed", async () => {
+    const calls = stub({ ...REAL_SETTINGS, source: "mock" });
+    render(<App />);
+    fireEvent.click(await screen.findByTestId("mode-modal-ok"));
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
+    stub(REAL_SETTINGS);
+    fireEvent.change(screen.getByTestId("mode-select"), { target: { value: "real" } });
+    expect(await screen.findByTestId("mode-modal")).toHaveAttribute("data-mode", "real");
+    expect(calls.length).toBeGreaterThan(0);
   });
 });
 

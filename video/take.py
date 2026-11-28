@@ -100,7 +100,7 @@ def detect_capture_device(work):
     return best[0]
 
 # The pop-ups and slides are the SHARED overlay (web/src/story/overlay.js, vendored) and the holds are the shared formulas (hold.js): see story_bridge.py. The video has no copy of either.
-TOTAL = 10   # numbered caption bubbles; the take counts them and logs a mismatch
+TOTAL = 9   # numbered caption bubbles; the take counts them and logs a mismatch
 EXPECT_STATUS = [200, 401, 401]   # valid, mismatched, untrusted: the lab's design, and what the live gateway answered on 2026-11-22
 
 ASSETS = Path(__file__).parent / "assets"
@@ -282,6 +282,7 @@ def main():
         ctx.add_init_script("try { localStorage.setItem('theme', %s); } catch (e) {}" % json.dumps(THEME))
         ctx.add_init_script(overlay_script())
         ctx.add_init_script(GLUE)
+        ctx.add_init_script("try { sessionStorage.setItem('spiffe-mode-seen-mock', '1'); sessionStorage.setItem('spiffe-mode-seen-real', '1'); } catch (e) {}")   # the Real-or-mock modal is already dismissed: it would block every click; released video unchanged
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
         page.goto(base + "/"); page.wait_for_selector("[data-testid=mode-badge]"); page.wait_for_selector("[data-testid=token-valid]")
         if not HEADLESS:
@@ -417,7 +418,6 @@ def main():
             show_slide(OPENING_SLIDE, name="opening")
             page.evaluate("() => window.scrollTo(0, 0)")
 
-            bubble("intro", "[data-testid=sim-banner]", sample_key="sample_intro", prefer="below")
             bubble("federation", "[data-testid=federation]", prefer="right")
 
             # The public key list, in its own tab, as the gateway sees it.
