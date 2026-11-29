@@ -56,7 +56,8 @@ describe("the lab with no settings at all", () => {
     expect(screen.getByTestId("mode-badge")).toHaveTextContent("mock");
     expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "mock");
     expect(screen.getByTestId("mode-modal")).toHaveTextContent(/^MOCK/);
-    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/MINTS test JWT-SVIDs/);
+    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/signs its own test JWT-SVIDs/);
+    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/Only the SPIRE card can call out/);
     expect(screen.getByTestId("mode-modal")).toHaveTextContent(/not SPIRE/);
     expect(screen.getByTestId("mode-modal")).toHaveTextContent(/never a Privilege result/);
     expect(screen.queryByTestId("sim-banner")).toBeNull();

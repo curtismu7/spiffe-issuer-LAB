@@ -16,7 +16,7 @@ export const STORY_PREFIX = "spiffe";
 
 // The Real-or-mock modal's line (it replaced the long simulation banner): what a viewer must not miss.
 export const modeLines = (c) => ({
-  mock: "This lab MINTS test JWT-SVIDs with a key it generated itself. It is not SPIRE and attests no workload. The gateway below is an in-process rehearsal, labelled MOCK: it is never a Privilege result.",
+  mock: "This lab signs its own test JWT-SVIDs (not SPIRE, no workload attested), and the gateway below is an in-process rehearsal, never a Privilege result. Only the SPIRE card can call out, to a server you configure.",
   real: `The tokens below are sent to ${c?.gatewayOrigin || "your gateway"} and only that origin; only a real gateway answer counts here. They are TEST tokens this lab minted and signed itself: not SPIRE, no workload attested.`,
 });
 
