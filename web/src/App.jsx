@@ -14,7 +14,7 @@ import ModeModal from "./mode-modal/ModeModal.jsx";
 const StoryRoot = lazy(() => import("./StoryRoot.jsx"));
 export const STORY_PREFIX = "spiffe";
 
-// The Real-or-mock modal's line (it replaced the long banner): what the old banner said that a viewer must not miss.
+// The Real-or-mock modal's line (it replaced the long simulation banner): what a viewer must not miss.
 export const modeLines = (c) => ({
   mock: "This lab MINTS test JWT-SVIDs with a key it generated itself. It is not SPIRE and attests no workload. The gateway below is an in-process rehearsal, labelled MOCK: it is never a Privilege result.",
   real: `The tokens below are sent to ${c?.gatewayOrigin || "your gateway"} and only that origin; only a real gateway answer counts here. They are TEST tokens this lab minted and signed itself: not SPIRE, no workload attested.`,
