@@ -27,17 +27,17 @@ test('story: the parity check really fails when the wording and the script drift
   assert.deepEqual(parity(captions, extra, { allowUnused: VIDEO_ONLY }), ['the demo has step "brand_new" but captions.md does not']);
 });
 
-test('story: the bubbles come in the same order as in take.py, with the same Mock mapping, and the count is the video\'s 10', () => {
+test('story: the bubbles come in the same order as in take.py, with the same Mock mapping, and the count is the video\'s 9', () => {
   const video = fs.readFileSync(`${root}video/take.py`, 'utf8');
   const order = [...video.matchAll(/\bbubble\("([a-z0-9_]+)"/g)].map((m) => m[1]);
-  assert.equal(order.length, 10);
+  assert.equal(order.length, 9);
   assert.deepEqual(STEPS.filter((s) => s.type === 'bubble' && !STORY_ONLY.includes(s.key)).map((s) => s.key), order);
-  // take.py's TOTAL counts the numbered bubbles; the script's live bubbles are the same 10
-  assert.match(video, /^TOTAL = 10\b/m);
+  // take.py's TOTAL counts the numbered bubbles; the script's live bubbles are the same 9
+  assert.match(video, /^TOTAL = 9\b/m);
   // every sample_key= in take.py sits on the script step with the same key, and names wording that exists
   const captions = loadCaptions();
   const samples = [...video.matchAll(/bubble\("([a-z0-9_]+)"[^\n]*?sample_key="([a-z0-9_]+)"/g)];
-  assert.ok(samples.length >= 5, 'take.py maps sample wording');
+  assert.ok(samples.length >= 4, 'take.py maps sample wording');
   for (const [, key, sk] of samples) {
     const step = STEPS.find((s) => s.key === key);
     assert.ok(step, `${key} is in the script`);
@@ -64,7 +64,7 @@ test('story: captions.md and the script are public-safe (no internal host, tenan
 test('story: storyResponse serves the parsed wording, and a broken file is a 500 that names the problem (never a crash, never a path)', () => {
   const ok = storyResponse();
   assert.equal(ok.status, 200);
-  assert.ok(ok.body.opening.title && ok.body.steps.intro);
+  assert.ok(ok.body.opening.title && ok.body.steps.federation);
   assert.equal(ok.body.sourceSha256, createHash('sha256').update(fs.readFileSync(CAPTIONS_PATH)).digest('hex'));
   const tmp = fs.mkdtempSync(`${root}.tmp-story-`);
   try {
@@ -108,7 +108,7 @@ test('story: GET /api/story answers the wording, and the Demo page does not ment
     assert.equal(r.status, 200);
     assert.equal(r.headers.get('cache-control'), 'no-cache');
     const body = await r.json();
-    assert.ok(body.steps.intro?.title && body.opening.title);
+    assert.ok(body.steps.federation?.title && body.opening.title);
     assert.equal(typeof body.sourceSha256, 'string');
     const page = await (await fetch(`${lab.base}/`)).text();
     assert.equal(/api\/story|storyScript|story-bar/i.test(page), false, 'Demo mode: the served page does not mention Story');

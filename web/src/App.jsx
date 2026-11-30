@@ -8,10 +8,17 @@ import TokenCards from "./components/TokenCards.jsx";
 import Results from "./components/Results.jsx";
 import RunRecord from "./components/RunRecord.jsx";
 import HelpCard from "./components/HelpCard.jsx";
+import ModeModal from "./mode-modal/ModeModal.jsx";
 
 // Story mode is loaded only when the viewer switches it on, so the page in Demo mode does not pay for it.
 const StoryRoot = lazy(() => import("./StoryRoot.jsx"));
 export const STORY_PREFIX = "spiffe";
+
+// The Real-or-mock modal's line (it replaced the long simulation banner): what a viewer must not miss.
+export const modeLines = (c) => ({
+  mock: "This lab signs its own test JWT-SVIDs (not SPIRE, no workload attested), and the gateway below is an in-process rehearsal, never a Privilege result. Only the SPIRE card can call out, to a server you configure.",
+  real: `The tokens below are sent to ${c?.gatewayOrigin || "your gateway"} and only that origin; only a real gateway answer counts here. They are TEST tokens this lab minted and signed itself: not SPIRE, no workload attested.`,
+});
 
 // If the Story chunk cannot load (the lab was rebuilt, a stale file name, the network) the shell bar must survive: Demo mode is never taken down by Story.
 class StoryBoundary extends React.Component {
@@ -139,11 +146,6 @@ export default function App() {
         </StoryBoundary>
       ) : null}
       <main className="page">
-        <p className="banner" role="note" data-testid="sim-banner" data-state={real ? "live" : undefined}>
-          {real
-            ? `Real: the tokens below are sent to ${c.gatewayOrigin} and only that origin. Only a real gateway answer counts here. The tokens are TEST tokens this lab minted and signed itself; it is not SPIRE and attests no workload.`
-            : "Mock: this lab MINTS test JWT-SVIDs with a key it generated itself. It is not SPIRE and attests no workload. The gateway below is an in-process rehearsal, labelled MOCK: it is never a Privilege result. Switch to Real to present the tokens to your gateway."}
-        </p>
         <h1 className="page__title">SPIFFE agent identity: valid, mismatched, untrusted</h1>
         <p className="intro">Mints three short-lived JWT-SVIDs, publishes the public key a gateway can fetch, and presents each token to an MCP door. Expected: the valid one is accepted, the mismatched and untrusted ones are refused.</p>
         {error && <p className="field-error" role="alert" data-testid="error">{error}</p>}
@@ -155,6 +157,7 @@ export default function App() {
         <RunRecord source={info.source} runKey={runKey} />
         <HelpCard />
       </main>
+      <ModeModal mode={real ? "real" : "mock"} lines={modeLines(c)} suppress={storyOn} storageKey="spiffe-mode" />
     </div>
   );
 }

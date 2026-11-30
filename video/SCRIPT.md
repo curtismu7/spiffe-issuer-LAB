@@ -43,7 +43,7 @@ Slides are full screen and unnumbered; caption bubbles are numbered. Exact words
 | # | On screen | What the viewer reads (gist) | Source |
 |---|---|---|---|
 | Open | Slide | The obvious way to let an agent in is a stored credential: whoever holds it is the agent, and it works until revoked. The alternative: a short-lived signed token for one audience, checked against a public key list. This lab only mints test tokens; it is not SPIRE. | SVID §3.2, §3.3, §7.1; PRIV intro; LAB |
-| 1 | Lab page, mode badge and banner | Real mode: the tokens go to one real gateway door (an MCP endpoint guarding a set of tools). The lab stands in for the agent: it signed the tokens itself; not SPIRE, no workload attested. | LAB |
+| 1 | Lab page, mode badge (the Real-or-mock modal says this now; the take pre-dismisses it and has no bubble here since 2026-11-28) | Real mode: the tokens go to one real gateway door (an MCP endpoint guarding a set of tools). The lab stands in for the agent: it signed the tokens itself; not SPIRE, no workload attested. | LAB |
 | 2 | Card 1, "Federated Identity values" | What the gateway is told to trust: who issues the token (iss), where to fetch the public key list, who the token is for (aud, the door), and the one SPIFFE ID (the workload's name as a URI). | PRIV; SVID §3.1, §3.2 |
 | 3 | New tab: the key list URL | One public key: `kty`, `n`, `e`, `kid`, `use`, `alg`. No `d`: the private half never leaves the lab. | JWKS (RFC 7517 §5, §4.5, §7; RFC 7518 §6.3.1, §6.3.2) |
 | 4 | Back on the page, fresh tokens minted, Valid card decoded | The token's three required claims (sub, aud, exp) plus iss and iat; `exp` two minutes after `iat` (read from the decoded token); aud is the door URL. | SVID §3.1-§3.3; JWT §4.1 |

@@ -10,7 +10,6 @@
 export const STEPS = [
   { key: 'opening', type: 'slide', trigger: 'load' },
 
-  { key: 'intro', type: 'bubble', trigger: 'load', target: '[data-testid=sim-banner]', prefer: 'below', sampleKey: 'sample_intro' },
   { key: 'federation', type: 'bubble', trigger: 'load', target: '[data-testid=federation]', prefer: 'right' },
   { key: 'jwks', type: 'bubble', trigger: 'load', target: { selector: '[data-testid=v-jwks]', note: 'the key list URL, in the Federated Identity card (the video opens the URL itself; Story points at it)' }, prefer: 'below' },
   { key: 'valid', type: 'bubble', trigger: 'load', target: { selector: '[data-testid=json-valid-box]', unlessMinting: true }, prefer: 'right', lines: 'ttl' },
